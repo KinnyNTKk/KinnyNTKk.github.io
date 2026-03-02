@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circle Trigonometry Explorer</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg:     #FAFAF7;
+  --paper:  #FFFFFF;
+  --border: #D8D4CC;
+  --border2:#E8E4DC;
+  --text:   #1A1A18;
+  --muted:  #6B6560;
+  --faint:  #AAA49C;
+  --red:    #C0392B;
+  --blue:   #1A5C9A;
+  --green:  #1A7A4A;
+  --amber:  #8B6914;
+  --purple: #5B3A8C;
+  --snap1:  #C0392B;
+  --snap2:  #1A5C9A;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Crimson Pro', Georgia, serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 15px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  padding: 9px 20px;
+  border-bottom: 2px solid var(--text);
+  background: var(--paper);
+  flex-shrink: 0;
+}
+header h1 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── CANVAS AREA ── */
+.canvas-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 14px;
+  gap: 10px;
+  background: var(--bg);
+}
+
+canvas#main {
+  cursor: crosshair;
+  touch-action: none;
+  display: block;
+  border: 1.5px solid var(--border);
+  background: #FFFFFF;
+}
+
+/* ── CONTROLS BAR ── */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  padding: 7px 12px;
+  width: 100%;
+  max-width: 560px;
+  flex-wrap: nowrap;
+}
+
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ctrl-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ctrl-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--purple);
+  min-width: 34px;
+  flex-shrink: 0;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--purple);
+  cursor: pointer;
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1px var(--purple);
+}
+
+.angle-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.angle-input-wrap input[type=number] {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--purple);
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  width: 64px;
+  padding: 3px 5px;
+  outline: none;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+.angle-input-wrap input[type=number]::-webkit-inner-spin-button,
+.angle-input-wrap input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+.angle-input-wrap input[type=number]:focus { border-color: var(--purple); }
+.angle-unit {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.divider { width: 1px; height: 22px; background: var(--border); flex-shrink: 0; }
+
+/* ── BUTTONS ── */
+.btn-group { display: flex; gap: 6px; flex-shrink: 0; }
+.btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border: 1.5px solid;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  background: var(--paper);
+  line-height: 1;
+}
+.btn-snap1 { border-color: var(--snap1); color: var(--snap1); }
+.btn-snap1:hover:not(:disabled) { background: var(--snap1); color: #fff; }
+.btn-snap2 { border-color: var(--snap2); color: var(--snap2); }
+.btn-snap2:hover:not(:disabled) { background: var(--snap2); color: #fff; }
+.btn-reset { border-color: var(--muted); color: var(--muted); }
+.btn-reset:hover:not(:disabled) { background: var(--muted); color: #fff; }
+.btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  border-left: 1.5px solid var(--border);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); }
+
+.sb-section {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border2);
+}
+
+.sb-heading {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border2);
+  padding-bottom: 5px;
+  margin-bottom: 10px;
+}
+
+.angle-big {
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--purple);
+  line-height: 1;
+}
+.angle-big sup { font-size: 20px; }
+.coord-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.coord-line span { color: var(--text); font-weight: 600; }
+
+.sides-table { width: 100%; border-collapse: collapse; }
+.sides-table td {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border2);
+}
+.sides-table tr:last-child td { border-bottom: none; }
+.sides-table .side-name { color: var(--muted); font-size: 11px; }
+.opp { color: var(--red); font-weight: 600; }
+.adj { color: var(--blue); font-weight: 600; }
+.hyp { color: var(--amber); font-weight: 600; }
+.sides-table .side-val { text-align: right; color: var(--text); font-weight: 600; }
+
+.ratio-table { width: 100%; border-collapse: collapse; }
+.ratio-table td {
+  font-family: 'JetBrains Mono', monospace;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border2);
+  font-size: 12px;
+  vertical-align: middle;
+}
+.ratio-table tr:last-child td { border-bottom: none; }
+.ratio-name { font-weight: 600; width: 32px; }
+.ratio-name.sin { color: var(--red); }
+.ratio-name.cos { color: var(--blue); }
+.ratio-name.tan { color: var(--green); }
+.ratio-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 10px;
+  color: var(--muted);
+  vertical-align: middle;
+  line-height: 1.2;
+}
+.ratio-frac .fl { width: 100%; height: 1px; background: var(--muted); margin: 1px 0; }
+.ratio-eq { color: var(--muted); padding: 0 4px; }
+.ratio-val { font-weight: 600; text-align: right; }
+.ratio-val.sin { color: var(--red); }
+.ratio-val.cos { color: var(--blue); }
+.ratio-val.tan { color: var(--green); }
+
+/* Snapshot cards */
+.snap-card {
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border-left: 3px solid;
+  background: var(--bg);
+}
+.snap-card.s1 { border-color: var(--snap1); }
+.snap-card.s2 { border-color: var(--snap2); }
+.snap-card-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+.snap-card.s1 .snap-card-title { color: var(--snap1); }
+.snap-card.s2 .snap-card-title { color: var(--snap2); }
+.snap-info {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+.snap-info b { color: var(--text); font-weight: 600; }
+.snap-insight {
+  font-family: 'Crimson Pro', serif;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--green);
+  margin-top: 8px;
+  border-top: 1px solid var(--border2);
+  padding-top: 7px;
+  line-height: 1.4;
+}
+.snap-empty {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--faint);
+  line-height: 1.7;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Unit Circle &amp; Trigonometry Explorer</h1>
+</header>
+
+<div class="main">
+
+  <div class="canvas-wrap">
+    <canvas id="main"></canvas>
+
+    <div class="controls">
+      <span class="ctrl-label">θ</span>
+      <div class="angle-input-wrap">
+        <input type="number" id="angleInput" min="0" max="359.99" step="0.5" value="45.00">
+        <span class="angle-unit">deg</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">r</span>
+        <input type="range" id="radiusSlider" min="0.5" max="2.5" step="0.05" value="1">
+        <span class="ctrl-val" id="radiusVal">1.00</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="btn-group">
+        <button class="btn btn-snap1" id="snapBtn1" onclick="takeSnapshot(0)">SNAP A</button>
+        <button class="btn btn-snap2" id="snapBtn2" onclick="takeSnapshot(1)" disabled>SNAP B</button>
+        <button class="btn btn-reset" id="resetBtn" onclick="resetSnapshots()" disabled>RESET</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+
+    <div class="sb-section">
+      <div class="sb-heading">Angle &amp; Point</div>
+      <div class="angle-big" id="angleDeg">45.00<sup>°</sup></div>
+      <div class="coord-line">P = (<span id="coordX">0.71</span>, <span id="coordY">0.71</span>)</div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-heading">Triangle Sides</div>
+      <table class="sides-table">
+        <tr>
+          <td class="side-name opp">opp</td>
+          <td class="side-name" style="color:var(--muted)">opposite</td>
+          <td class="side-val" id="sideOpp">0.71</td>
+        </tr>
+        <tr>
+          <td class="side-name adj">adj</td>
+          <td class="side-name" style="color:var(--muted)">adjacent</td>
+          <td class="side-val" id="sideAdj">0.71</td>
+        </tr>
+        <tr>
+          <td class="side-name hyp">hyp</td>
+          <td class="side-name" style="color:var(--muted)">hypotenuse</td>
+          <td class="side-val" id="sideHyp">1.00</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-heading">Trigonometric Ratios</div>
+      <table class="ratio-table">
+        <tr>
+          <td class="ratio-name sin">sin</td>
+          <td><span class="ratio-frac"><span>opp</span><div class="fl"></div><span>hyp</span></span></td>
+          <td class="ratio-eq">=</td>
+          <td><span class="ratio-frac"><span id="sinNv">0.71</span><div class="fl"></div><span id="sinDv">1.00</span></span></td>
+          <td class="ratio-eq">=</td>
+          <td class="ratio-val sin" id="sinVal">0.71</td>
+        </tr>
+        <tr>
+          <td class="ratio-name cos">cos</td>
+          <td><span class="ratio-frac"><span>adj</span><div class="fl"></div><span>hyp</span></span></td>
+          <td class="ratio-eq">=</td>
+          <td><span class="ratio-frac"><span id="cosNv">0.71</span><div class="fl"></div><span id="cosDv">1.00</span></span></td>
+          <td class="ratio-eq">=</td>
+          <td class="ratio-val cos" id="cosVal">0.71</td>
+        </tr>
+        <tr>
+          <td class="ratio-name tan">tan</td>
+          <td><span class="ratio-frac"><span>opp</span><div class="fl"></div><span>adj</span></span></td>
+          <td class="ratio-eq">=</td>
+          <td><span class="ratio-frac"><span id="tanNv">0.71</span><div class="fl"></div><span id="tanDv">0.71</span></span></td>
+          <td class="ratio-eq">=</td>
+          <td class="ratio-val tan" id="tanVal">1.00</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="sb-section" id="snapSection">
+      <div class="sb-heading">Snapshots</div>
+      <div id="snapCards">
+        <div class="snap-empty">No snapshots yet.<br>Press SNAP A to begin.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let angle  = Math.PI / 4;
+let radius = 1.0;
+let dragging = false;
+let snapshots = [null, null];
+
+const canvas = document.getElementById('main');
+const ctx    = canvas.getContext('2d');
+let CX, CY, SCALE;
+
+const f2 = n => (n === null || !isFinite(n)) ? '∞' : n.toFixed(2);
+
+const C = {
+  bg:'#FFFFFF', grid:'#EFEFEB', axis:'#BBBBAA',
+  red:'#C0392B', blue:'#1A5C9A', amber:'#8B6914',
+  green:'#1A7A4A', purple:'#5B3A8C',
+  muted:'#999990', snap1:'#C0392B', snap2:'#1A5C9A',
+};
+
+function resize() {
+  const wrap = canvas.parentElement;
+  const ctrlH = 54;
+  const available = Math.min(wrap.clientHeight - ctrlH - 28, wrap.clientWidth - 28);
+  const size = Math.max(260, available);
+  canvas.width  = size;
+  canvas.height = size;
+  CX = CY = size / 2;
+  SCALE = size * 0.33;
+  draw();
+}
+window.addEventListener('resize', resize);
+
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+
+  const R = radius * SCALE;
+  const sinA = Math.sin(angle), cosA = Math.cos(angle);
+  const px = CX + R * cosA, py = CY - R * sinA;
+
+  // Grid
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  for (let g = -3; g <= 3; g++) {
+    const gx = CX + g * SCALE, gy = CY + g * SCALE;
+    if (gx > 0 && gx < W) line(gx, 0, gx, H);
+    if (gy > 0 && gy < H) line(0, gy, W, gy);
+  }
+
+  // Axes
+  ctx.strokeStyle = C.axis; ctx.lineWidth = 1;
+  line(0, CY, W, CY); line(CX, 0, CX, H);
+
+  // Ticks
+  ctx.fillStyle = C.muted;
+  ctx.font = '10px JetBrains Mono, monospace';
+  const maxTick = Math.floor(Math.min(CX, CY) / SCALE);
+  for (let t = -maxTick; t <= maxTick; t++) {
+    if (t === 0) continue;
+    const tx = CX + t * SCALE, ty = CY - t * SCALE;
+    ctx.strokeStyle = C.axis; ctx.lineWidth = 1;
+    if (tx > 8 && tx < W-8) {
+      line(tx, CY-3, tx, CY+3);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(t, tx, CY+5);
+    }
+    if (ty > 8 && ty < H-8) {
+      line(CX-3, ty, CX+3, ty);
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(t, CX-6, ty);
+    }
+  }
+  ctx.fillStyle = C.axis; ctx.font = 'italic 12px Crimson Pro, serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('x', W-8, CY-4);
+  ctx.textAlign = 'left';   ctx.textBaseline = 'top';    ctx.fillText('y', CX+4, 6);
+
+  // Ghost snapshots
+  snapshots.forEach((s, i) => {
+    if (!s) return;
+    const sc = i === 0 ? C.snap1 : C.snap2;
+    const sR = s.radius * SCALE;
+    const spx = CX + sR * s.cosA, spy = CY - sR * s.sinA;
+
+    ctx.beginPath(); ctx.arc(CX, CY, sR, 0, 2*Math.PI);
+    ctx.strokeStyle = sc; ctx.lineWidth = 1; ctx.setLineDash([5,4]);
+    ctx.globalAlpha = 0.4; ctx.stroke(); ctx.globalAlpha = 1; ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.moveTo(CX, CY); ctx.lineTo(spx, CY); ctx.lineTo(spx, spy); ctx.closePath();
+    ctx.fillStyle = sc; ctx.globalAlpha = 0.07; ctx.fill(); ctx.globalAlpha = 1;
+
+    ctx.beginPath(); ctx.arc(spx, spy, 5, 0, 2*Math.PI);
+    ctx.fillStyle = sc; ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1;
+
+    const labelR = sR + 14;
+    const lx = Math.max(16, Math.min(W-16, CX + labelR * s.cosA));
+    const ly = Math.max(14, Math.min(H-14, CY - labelR * s.sinA));
+    ctx.fillStyle = sc; ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(['A','B'][i], lx, ly);
+  });
+
+  // Circle
+  ctx.beginPath(); ctx.arc(CX, CY, R, 0, 2*Math.PI);
+  ctx.strokeStyle = C.purple; ctx.lineWidth = 2; ctx.setLineDash([]); ctx.stroke();
+
+  // Triangle fill
+  ctx.beginPath();
+  ctx.moveTo(CX, CY); ctx.lineTo(px, CY); ctx.lineTo(px, py); ctx.closePath();
+  ctx.fillStyle = 'rgba(91,58,140,0.06)'; ctx.fill();
+
+  dashedLine(CX, CY, px, CY, C.blue, 2);
+  dashedLine(px, CY, px, py, C.red, 2);
+  ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(px, py);
+  ctx.strokeStyle = C.amber; ctx.lineWidth = 2.5; ctx.stroke();
+
+  // Right-angle marker
+  const sq = 8, rx = cosA >= 0 ? -sq : sq, ry = sinA >= 0 ? -sq : sq;
+  ctx.beginPath();
+  ctx.moveTo(px+rx, CY); ctx.lineTo(px+rx, CY+ry); ctx.lineTo(px, CY+ry);
+  ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.stroke();
+
+  // Angle arc
+  ctx.beginPath();
+  if (angle >= 0) ctx.arc(CX, CY, 32, 0, -angle, true);
+  else            ctx.arc(CX, CY, 32, 0, -angle, false);
+  ctx.strokeStyle = C.purple; ctx.lineWidth = 1.8; ctx.stroke();
+
+  const arcMid = -angle / 2;
+  const thetaR = 50;
+  ctx.fillStyle = C.purple; ctx.font = 'italic bold 14px Crimson Pro, serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('θ',
+    Math.max(18, Math.min(W-18, CX + thetaR * Math.cos(arcMid))),
+    Math.max(18, Math.min(H-18, CY + thetaR * Math.sin(arcMid)))
+  );
+
+  // Side labels
+  if (R > 55) {
+    const oppLen = Math.abs(py - CY), adjLen = Math.abs(px - CX);
+    if (oppLen > 22) {
+      ctx.fillStyle = C.red; ctx.font = '10px JetBrains Mono, monospace';
+      ctx.textAlign = cosA >= 0 ? 'left' : 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText('opp', px + (cosA >= 0 ? 6 : -6), (py + CY) / 2);
+    }
+    if (adjLen > 22) {
+      ctx.fillStyle = C.blue; ctx.font = '10px JetBrains Mono, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = sinA >= 0 ? 'top' : 'bottom';
+      ctx.fillText('adj', (CX + px) / 2, CY + (sinA >= 0 ? 5 : -5));
+    }
+    const hx = CX + (R/2)*cosA, hy = CY - (R/2)*sinA;
+    const perpAngle = angle + Math.PI/2, off = 14;
+    ctx.fillStyle = C.amber; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('hyp',
+      Math.max(20, Math.min(W-20, hx + off * Math.cos(perpAngle))),
+      Math.max(12, Math.min(H-12, hy - off * Math.sin(perpAngle)))
+    );
+  }
+
+  // Coordinate label
+  const coordStr = `(${f2(cosA * radius)}, ${f2(sinA * radius)})`;
+  const lox = cosA >= 0 ? 14 : -14, loy = sinA >= 0 ? -12 : 12;
+  ctx.fillStyle = C.purple; ctx.font = '11px JetBrains Mono, monospace';
+  ctx.textAlign = cosA >= 0 ? 'left' : 'right';
+  ctx.textBaseline = sinA >= 0 ? 'bottom' : 'top';
+  const tw = ctx.measureText(coordStr).width;
+  let clx = px + lox, cly = py + loy;
+  clx = cosA >= 0 ? Math.min(clx, W-tw-6) : Math.max(clx, tw+6);
+  cly = sinA >= 0 ? Math.max(cly, 14) : Math.min(cly, H-14);
+  ctx.fillText(coordStr, clx, cly);
+
+  // Point P
+  ctx.beginPath(); ctx.arc(px, py, 7, 0, 2*Math.PI);
+  ctx.fillStyle = C.purple; ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+  ctx.beginPath(); ctx.arc(CX, CY, 3, 0, 2*Math.PI);
+  ctx.fillStyle = C.muted; ctx.fill();
+
+  updateSidebar(sinA, cosA);
+}
+
+function line(x1,y1,x2,y2) { ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+function dashedLine(x1,y1,x2,y2,col,lw) {
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+  ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.setLineDash([5,4]); ctx.stroke(); ctx.setLineDash([]);
+}
+
+function updateSidebar(sinA, cosA) {
+  const deg  = normDeg();
+  const opp  = Math.abs(sinA) * radius;
+  const adj  = Math.abs(cosA) * radius;
+  const hyp  = radius;
+  const tanA = Math.abs(cosA) < 0.0001 ? null : sinA / cosA;
+
+  document.getElementById('angleDeg').innerHTML = `${deg.toFixed(2)}<sup>°</sup>`;
+  document.getElementById('coordX').textContent = f2(cosA * radius);
+  document.getElementById('coordY').textContent = f2(sinA * radius);
+  document.getElementById('sideOpp').textContent = f2(opp);
+  document.getElementById('sideAdj').textContent = f2(adj);
+  document.getElementById('sideHyp').textContent = f2(hyp);
+  document.getElementById('sinNv').textContent = f2(opp);
+  document.getElementById('sinDv').textContent = f2(hyp);
+  document.getElementById('sinVal').textContent = f2(sinA);
+  document.getElementById('cosNv').textContent = f2(adj);
+  document.getElementById('cosDv').textContent = f2(hyp);
+  document.getElementById('cosVal').textContent = f2(cosA);
+  document.getElementById('tanNv').textContent = f2(sinA);
+  document.getElementById('tanDv').textContent = f2(cosA);
+  document.getElementById('tanVal').textContent = tanA === null ? '∞' : f2(tanA);
+
+  const inp = document.getElementById('angleInput');
+  if (document.activeElement !== inp) inp.value = deg.toFixed(2);
+}
+
+function normDeg() {
+  return ((angle * 180 / Math.PI) % 360 + 360) % 360;
+}
+
+function takeSnapshot(idx) {
+  const sinA = Math.sin(angle), cosA = Math.cos(angle);
+  snapshots[idx] = {
+    angle, radius, sinA, cosA,
+    tanA: Math.abs(cosA) < 0.0001 ? null : sinA / cosA,
+    deg: normDeg(),
+    opp: Math.abs(sinA) * radius,
+    adj: Math.abs(cosA) * radius,
+    hyp: radius,
+  };
+  document.getElementById('snapBtn1').disabled = snapshots[0] !== null;
+  document.getElementById('snapBtn2').disabled = snapshots[0] === null || snapshots[1] !== null;
+  document.getElementById('resetBtn').disabled = false;
+  renderSnapCards();
+  draw();
+}
+
+function resetSnapshots() {
+  snapshots = [null, null];
+  document.getElementById('snapBtn1').disabled = false;
+  document.getElementById('snapBtn2').disabled = true;
+  document.getElementById('resetBtn').disabled = true;
+  renderSnapCards();
+  draw();
+}
+
+function renderSnapCards() {
+  const el = document.getElementById('snapCards');
+  const [A, B] = snapshots;
+  let html = '';
+
+  [A, B].forEach((s, i) => {
+    if (!s) return;
+    html += `
+    <div class="snap-card s${i+1}">
+      <div class="snap-card-title">SNAPSHOT ${'AB'[i]} &mdash; ${s.deg.toFixed(2)}°, r = ${f2(s.radius)}</div>
+      <div class="snap-info">
+        opp = <b>${f2(s.opp)}</b> &nbsp; adj = <b>${f2(s.adj)}</b> &nbsp; hyp = <b>${f2(s.hyp)}</b><br>
+        sin = <b>${f2(s.sinA)}</b> &nbsp; cos = <b>${f2(s.cosA)}</b> &nbsp; tan = <b>${s.tanA===null?'∞':f2(s.tanA)}</b>
+      </div>
+    </div>`;
+  });
+
+  if (A && B) {
+    const sameAngle = Math.abs(A.deg - B.deg) < 0.01;
+    const hypR = A.hyp > 0.0001 ? f2(B.hyp / A.hyp) : '—';
+    const insight = sameAngle
+      ? `Equal angles (${A.deg.toFixed(2)}°): sides scale by ${hypR}× as r changes, but sin, cos, and tan are invariant — trig ratios depend only on angle.`
+      : `Distinct angles: all three ratios differ. The trig ratios are determined solely by angle, not by the radius.`;
+    html += `<div class="snap-insight">${insight}</div>`;
+  }
+
+  if (!html) html = `<div class="snap-empty">No snapshots yet.<br>Press SNAP A to begin.</div>`;
+  el.innerHTML = html;
+}
+
+// Interaction
+function angleFromPointer(e) {
+  const rect = canvas.getBoundingClientRect();
+  const sx = canvas.width / rect.width, sy = canvas.height / rect.height;
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const cy = e.touches ? e.touches[0].clientY : e.clientY;
+  return Math.atan2(-(((cy - rect.top) * sy) - CY), ((cx - rect.left) * sx) - CX);
+}
+function setAngleFromPointer(e) { angle = angleFromPointer(e); draw(); }
+
+canvas.addEventListener('mousedown',  e => { dragging = true; setAngleFromPointer(e); });
+canvas.addEventListener('mousemove',  e => { if (dragging) setAngleFromPointer(e); });
+canvas.addEventListener('mouseup',    () => dragging = false);
+canvas.addEventListener('mouseleave', () => dragging = false);
+canvas.addEventListener('touchstart', e => { e.preventDefault(); dragging = true; setAngleFromPointer(e); }, {passive:false});
+canvas.addEventListener('touchmove',  e => { e.preventDefault(); if (dragging) setAngleFromPointer(e); }, {passive:false});
+canvas.addEventListener('touchend',   () => dragging = false);
+
+const angleInput = document.getElementById('angleInput');
+angleInput.addEventListener('input', () => {
+  let v = parseFloat(angleInput.value);
+  if (isNaN(v)) return;
+  angle = (((v % 360) + 360) % 360) * Math.PI / 180;
+  draw();
+});
+angleInput.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp')   { e.preventDefault(); angle += Math.PI/180; draw(); }
+  if (e.key === 'ArrowDown') { e.preventDefault(); angle -= Math.PI/180; draw(); }
+});
+
+document.getElementById('radiusSlider').addEventListener('input', function() {
+  radius = parseFloat(this.value);
+  document.getElementById('radiusVal').textContent = f2(radius);
+  draw();
+});
+
+resize();
+renderSnapCards();
+</script>
+</body>
+</html>
